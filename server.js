@@ -38,32 +38,51 @@ function getDate(day) {
 }
 
 async function getRaces(date, region) {
-  const url = new URL(API + "/horse-racing/races");
-  url.searchParams.set("date", date);
-  url.searchParams.set("region", region);
-  url.searchParams.set("limit", "100");
+  async function request(endpoint) {
+    const url = new URL(API + endpoint);
+    url.searchParams.set("date", date);
+    url.searchParams.set("region", region);
+    url.searchParams.set(
+  "limit",
+  endpoint.endsWith("/runners") ? "1000" : "100"
+);
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
-      Accept: "application/json"
-    },
-    signal: AbortSignal.timeout(25000)
-  });
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
+        Accept: "application/json"
+      },
+      signal: AbortSignal.timeout(25000)
+    });
 
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(
-      `SportStatsAPI returned ${response.status}: ${detail.slice(0, 200)}`
-    );
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(
+        `SportStatsAPI returned ${response.status}: ${detail.slice(0, 200)}`
+      );
+    }
+
+    const result = await response.json();
+    if (result.success === false) {
+      throw new Error("SportStatsAPI could not return the data.");
+    }
+    return result.data || [];
   }
 
-  const result = await response.json();
-  if (result.success === false) {
-    throw new Error("SportStatsAPI could not return the racecards.");
+  const races = await request("/horse-racing/races");
+  const runners = await request("/horse-racing/runners");
+
+  const runnersByRace = {};
+  for (const runner of runners) {
+    const id = String(runner.race_id);
+    if (!runnersByRace[id]) runnersByRace[id] = [];
+    runnersByRace[id].push(runner);
   }
 
-  return result.data || [];
+  return races.map(race => ({
+    ...race,
+    runners: runnersByRace[String(race.id)] || race.runners || []
+  }));
 }
 
 function getName(value) {
