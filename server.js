@@ -69,15 +69,33 @@ async function getRaces(date, region) {
     return result.data || [];
   }
 
-  const races = await request("/horse-racing/races");
-  const runners = await request("/horse-racing/runners");
+ const results = await Promise.all(
+  races.map(async race => {
+    const response = await fetch(
+      `${API}/horse-racing/races/${race.id}/runners`,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
+          Accept: "application/json"
+        },
+        signal: AbortSignal.timeout(25000)
+      }
+    );
 
-  const runnersByRace = {};
-  for (const runner of runners) {
-    const id = String(runner.race_id);
-    if (!runnersByRace[id]) runnersByRace[id] = [];
-    runnersByRace[id].push(runner);
-  }
+    if (!response.ok) {
+      throw new Error(`Could not load runners for race ${race.id}`);
+    }
+
+    const result = await response.json();
+
+    return {
+      ...race,
+      runners: result.data || []
+    };
+  })
+);
+
+return results;
 
   return races.map(race => ({
     ...race,
