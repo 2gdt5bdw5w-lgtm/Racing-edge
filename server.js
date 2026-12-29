@@ -38,69 +38,56 @@ function getDate(day) {
 }
 
 async function getRaces(date, region) {
-  async function request(endpoint) {
-    const url = new URL(API + endpoint);
-    url.searchParams.set("date", date);
-    url.searchParams.set("region", region);
-    url.searchParams.set(
-  "limit",
-  endpoint.endsWith("/runners") ? "1000" : "100"
-);
+  const url = new URL(API + "/horse-racing/races");
+  url.searchParams.set("date", date);
+  url.searchParams.set("region", region);
+  url.searchParams.set("limit", "100");
 
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
-        Accept: "application/json"
-      },
-      signal: AbortSignal.timeout(25000)
-    });
+  const headers = {
+    Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
+    Accept: "application/json"
+  };
 
-    if (!response.ok) {
-      const detail = await response.text();
-      throw new Error(
-        `SportStatsAPI returned ${response.status}: ${detail.slice(0, 200)}`
-      );
-    }
+  const response = await fetch(url, {
+    headers,
+    signal: AbortSignal.timeout(25000)
+  });
 
-    const result = await response.json();
-    if (result.success === false) {
-      throw new Error("SportStatsAPI could not return the data.");
-    }
-    return result.data || [];
+  if (!response.ok) {
+    throw new Error(`Race list error: ${response.status}`);
   }
 
- const results = await Promise.all(
-  races.map(async race => {
-    const response = await fetch(
-      `${API}/horse-racing/races/${race.id}/runners`,
+  const result = await response.json();
+  const races = result.data || [];
+
+  const completed = [];
+
+  for (const race of races) {
+    if (completed.length > 0) {
+      await new Promise(resolve => setTimeout(resolve, 12200));
+    }
+
+    const runnerResponse = await fetch(
+      `${API}/horse-racing/races/${race.id}/runners?odds=false`,
       {
-        headers: {
-          Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
-          Accept: "application/json"
-        },
+        headers,
         signal: AbortSignal.timeout(25000)
       }
     );
 
-    if (!response.ok) {
-      throw new Error(`Could not load runners for race ${race.id}`);
+    if (!runnerResponse.ok) {
+      throw new Error(`Runner error for race ${race.id}`);
     }
 
-    const result = await response.json();
+    const runnerData = await runnerResponse.json();
 
-    return {
+    completed.push({
       ...race,
-      runners: result.data || []
-    };
-  })
-);
+      runners: runnerData.data || []
+    });
+  }
 
-return results;
-
-  return races.map(race => ({
-    ...race,
-    runners: runnersByRace[String(race.id)] || race.runners || []
-  }));
+  return completed;
 }
 
 function getName(value) {
