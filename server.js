@@ -84,8 +84,6 @@ async function getRaces(date, region) {
 }
 
 function getName(value) {
-
-function getName(value) {
   if (typeof value === "string") return value;
   return value?.name || "";
 }
