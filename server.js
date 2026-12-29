@@ -43,51 +43,25 @@ async function getRaces(date, region) {
   url.searchParams.set("region", region);
   url.searchParams.set("limit", "100");
 
-  const headers = {
-    Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
-    Accept: "application/json"
-  };
-
   const response = await fetch(url, {
-    headers,
+    headers: {
+      Authorization: `Bearer ${process.env.SPORTSTATS_KEY}`,
+      Accept: "application/json"
+    },
     signal: AbortSignal.timeout(25000)
   });
 
   if (!response.ok) {
-    throw new Error(`Race list error: ${response.status}`);
+    throw new Error(`SportStatsAPI returned ${response.status}`);
   }
 
   const result = await response.json();
-  const races = result.data || [];
-console.log("RACING EDGE FIRST RACE:", JSON.stringify(races[0]));
-  const completed = [];
 
-  for (const race of races) {
-    if (completed.length > 0) {
-      await new Promise(resolve => setTimeout(resolve, 12200));
-    }
-
-    const runnerResponse = await fetch(
-      `${API}/horse-racing/races/${race.id}/runners?odds=false`,
-      {
-        headers,
-        signal: AbortSignal.timeout(25000)
-      }
-    );
-
-    if (!runnerResponse.ok) {
-      throw new Error(`Runner error for race ${race.id}`);
-    }
-
-    const runnerData = await runnerResponse.json();
-
-    completed.push({
-      ...race,
-      runners: runnerData.data || []
-    });
+  if (result.success === false) {
+    throw new Error("SportStatsAPI could not return racecards.");
   }
 
-  return completed;
+  return result.data || [];
 }
 
 function getName(value) {
