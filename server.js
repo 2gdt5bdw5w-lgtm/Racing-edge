@@ -8,7 +8,9 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "20kb" }));
 app.use("/api/", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 app.use(express.static(path.join(__dirname, "public")));
-
+app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/styles.css", (_req, res) => res.sendFile(path.join(__dirname, "styles.css")));
+app.get("/app.js", (_req, res) => res.sendFile(path.join(__dirname, "app.js")));
 const API = "https://api.theracingapi.com/v1";
 const validRegions = new Set(["gb", "ire"]);
 
