@@ -62,25 +62,7 @@ async function getRaces(date, region) {
     throw new Error("SportStatsAPI could not return racecards.");
   }
 
-  return (result.data || []).map(race => ({
-    ...race,
-    course: race.meeting?.name || "Unknown course",
-    off_time: race.start_time || "",
-    race_name: race.race_name || "",
-    type: race.race_type?.label || "",
-    distance_round: race.distance || "",
-    going: race.meeting?.going || "",
-    region: race.meeting?.region === "uk" ? "UK" : "Ireland",
-    runners: (race.runners || []).map(horse => ({
-      horse: horse.horse_name || "Unknown",
-      number: horse.number || "",
-      form: horse.recent_form || "",
-      ofr: horse.rating || "",
-      jockey: horse.jockey?.name || "",
-      trainer: horse.trainer?.name || "",
-      status: horse.status || ""
-    }))
-  }));
+  return result.data || [];
 }
 
 function getName(value) {
