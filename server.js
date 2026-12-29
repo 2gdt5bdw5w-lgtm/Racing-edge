@@ -4,6 +4,7 @@ const rateLimit = require("express-rate-limit");
 const path = require("path");
 
 const app = express();
+app.set("trust proxy", 1);
 const API = "https://api.sportstatsapi.com/api/v1";
 
 app.disable("x-powered-by");
