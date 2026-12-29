@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251e">
+<title>Racing Edge — race analysis</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">RE</span><div><strong>RACING EDGE</strong><small>Independent race analysis</small></div></div>
+  <span id="connection" class="pill">Checking data connection…</span>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">UK & IRISH RACING</p>
+    <h1>Find the runners<br><em>worth a closer look.</em></h1>
+    <p class="intro">Compare form indicators and probability estimates. No tip is a certainty; missing data is shown rather than guessed.</p>
+  </section>
+  <section class="controls panel">
+    <label>Racing day<select id="day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></label>
+    <fieldset><legend>Region</legend>
+      <div class="segmented">
+        <button data-region="uk" class="region">UK</button>
+        <button data-region="ire" class="region">Ireland</button>
+        <button data-region="both" class="region active">Both</button>
+      </div>
+    </fieldset>
+    <button id="load" class="primary">Load racecards <span>→</span></button>
+  </section>
+  <div id="notice" class="notice">Connect a free data account to load live racecards.</div>
+  <section id="summary" class="summary" hidden></section>
+  <section id="results" class="results"></section>
+  <section class="method panel">
+    <h2>How to read these figures</h2>
+    <p><b>Indicative win/place estimates:</b> the first version uses a transparent, limited heuristic based on recent finishing figures, official rating and days since last run. It is not trained or back-tested, so treat it as a research shortlist only—not a betting edge.</p>
+    <p><b>Average odds:</b> shown as unavailable until an authorised odds source that permits public display is connected. No odds are invented or scraped.</p>
+    <p><b>Place chance:</b> currently a rough approximation. Actual place terms depend on field size, race conditions and bookmaker terms.</p>
+  </section>
+</main>
+<footer>Racing Edge · Independent research tool · Gamble responsibly</footer>
+<script src="/app.js"></script>
+</body></html>
