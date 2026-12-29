@@ -59,7 +59,7 @@ async function getRaces(date, region) {
 
   const result = await response.json();
   const races = result.data || [];
-
+console.log("RACING EDGE FIRST RACE:", JSON.stringify(races[0]));
   const completed = [];
 
   for (const race of races) {
